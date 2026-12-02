@@ -3530,6 +3530,15 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 
 <div id="pag-historico" style="display:none">
+  <style>
+    /* Histórico: tabela ocupa 100% da largura (sem rolagem lateral e sem o auto-ajuste encolhê-la), letras maiores, texto quebra em linhas */
+    #pag-historico table.tb-hist { table-layout: fixed; width: 100%; min-width: 0; font-size: clamp(12px, .9vw, 14px); }
+    #pag-historico table.tb-hist th { padding: 12px 10px !important; font-size: clamp(11px, .8vw, 13px); letter-spacing: .3px; }
+    #pag-historico table.tb-hist td { padding: 12px 10px !important; vertical-align: middle; overflow-wrap: anywhere; word-break: normal; }
+    #pag-historico table.tb-hist td:nth-child(8), #pag-historico table.tb-hist td:nth-child(9) { text-align: left; }
+    #pag-historico table.tb-hist .hist-acoes { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+    #pag-historico table.tb-hist .hist-acoes button { width: 100%; text-align: center; }
+  </style>
   <div class="header-principal" style="position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;flex-wrap:nowrap">
     <h1 style="margin:0">📋 Histórico de Manutenções</h1>
     <div class="data-hoje" id="hist-modal-data" style="position:absolute;right:28px;top:50%;transform:translateY(-50%);white-space:nowrap"></div>
@@ -3552,7 +3561,10 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
   </div>
   <div style="overflow-x:auto">
-    <table style="width:100%;border-collapse:collapse;font-size:clamp(10px,1.1vw,12px);min-width:max-content">
+    <table class="tb-hist" style="width:100%;border-collapse:collapse">
+      <colgroup>
+        <col style="width:10%"><col style="width:7%"><col style="width:8%"><col style="width:8%"><col style="width:9.5%"><col style="width:9.5%"><col style="width:7%"><col style="width:15%"><col style="width:17%"><col style="width:9%">
+      </colgroup>
       <thead>
         <tr style="background:#1e293b">
           <th style="padding:10px 12px;text-align:left;font-weight:700;color:#94a3b8;border-bottom:2px solid #334155;white-space:nowrap">SERVIÇO</th>
@@ -26362,23 +26374,23 @@ function renderHistorico(lista) {
     // diferente de "interno" (incluindo "solda") caía automaticamente
     // no rótulo "Externo", mesmo tendo sido finalizado como Solda.
     const info = _infoServico(r.servico);
-    const badge = `<span style="background:${info.cor}22;color:${info.corHeader};border-radius:6px;padding:3px 9px;font-size:10px;font-weight:700">${info.icon} ${info.label.toUpperCase()}</span>`;
+    const badge = `<span style="background:${info.cor}22;color:${info.corHeader};border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;display:inline-block;line-height:1.3">${info.icon} ${info.label.toUpperCase()}</span>`;
     return `<tr style="background:${bg};border-bottom:1px solid #e2e8f0">
       <td style="padding:10px 12px">${badge}</td>
       <td style="padding:10px 12px;text-align:center;word-break:break-word;vertical-align:middle">${_listaOS(r.numero_os).length ? `<div style="display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-height:44px">${_listaOS(r.numero_os).map(n=>`<span style="background:#fff;border:1px solid #e5e7eb;box-shadow:0 1px 3px rgba(0,0,0,.08);border-radius:10px;padding:6px 14px;font-size:12px;font-weight:800;color:#1D4ED8;white-space:nowrap">${n}</span>`).join('')}</div>` : '<span style="color:#94a3b8">—</span>'}</td>
-      <td style="padding:10px 12px;font-weight:800;color:#1B3A6D;word-break:break-word">${r.placa||'—'}</td>
-      <td style="padding:10px 12px;color:#64748b;word-break:break-word">${r.tipoEquip||'—'}</td>
-      <td style="padding:10px 12px;font-size:10px;word-break:break-word">${fmtDT(r.entrada)}</td>
-      <td style="padding:10px 12px;font-size:10px;color:#16a34a;font-weight:700;word-break:break-word">${fmtDT(r.saida)}</td>
-      <td style="padding:10px 12px;text-align:center;font-weight:800;font-size:13px;color:#16A34A">${hrs}</td>
-      <td style="padding:10px 12px;font-size:11px;color:#374151;word-break:break-word;line-height:1.5">${r.reclamacao||'—'}</td>
-      <td style="padding:10px 12px;font-size:11px">
-        <div style="background:#DCFCE7;color:#166534;border-radius:8px;padding:5px 10px;font-weight:600;word-break:break-word;line-height:1.5">${r.status||'—'}</div>
+      <td style="padding:10px 12px;font-weight:800;font-size:13px;color:#1B3A6D;word-break:break-word">${r.placa||'—'}</td>
+      <td style="padding:10px 12px;font-size:12px;color:#64748b;word-break:break-word">${r.tipoEquip||'—'}</td>
+      <td style="padding:10px 12px;font-size:12px;word-break:break-word">${fmtDT(r.entrada)}</td>
+      <td style="padding:10px 12px;font-size:12px;color:#16a34a;font-weight:700;word-break:break-word">${fmtDT(r.saida)}</td>
+      <td style="padding:10px 12px;text-align:center;font-weight:800;font-size:14px;color:#16A34A">${hrs}</td>
+      <td style="padding:10px 12px;font-size:12.5px;color:#374151;word-break:break-word;line-height:1.5">${r.reclamacao||'—'}</td>
+      <td style="padding:10px 12px;font-size:12.5px">
+        <div style="background:#DCFCE7;color:#166534;border-radius:8px;padding:7px 11px;font-weight:600;word-break:break-word;line-height:1.5;text-align:left">${r.status||'—'}</div>
       </td>
       <td style="padding:10px 12px;text-align:center">
-        <div class="edit-only" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
-          <button onclick="restaurarDoHistorico('${r.id}')" style="background:#f1f5f9;color:#1B3A6D;border:1px solid #cbd5e1;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='#f1f5f9'">↩️ Restaurar</button>
-          <button class="edit-only" onclick="excluirRegistroHist('${r.id}')" style="background:#FEF2F2;color:#DC2626;border:1px solid #fecaca;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='#FEF2F2'">🗑 Excluir</button>
+        <div class="edit-only hist-acoes">
+          <button onclick="restaurarDoHistorico('${r.id}')" style="background:#f1f5f9;color:#1B3A6D;border:1px solid #cbd5e1;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='#f1f5f9'">↩️ Restaurar</button>
+          <button class="edit-only" onclick="excluirRegistroHist('${r.id}')" style="background:#FEF2F2;color:#DC2626;border:1px solid #fecaca;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='#FEF2F2'">🗑 Excluir</button>
         </div>
       </td>
     </tr>`;

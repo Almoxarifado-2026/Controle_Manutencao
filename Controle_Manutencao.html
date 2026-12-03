@@ -10420,6 +10420,8 @@ let ESCALA = [];
 let _dispEscalaCarregada = false;
 let _dispUltimo = null; // dados da vista atual (para o PDF)
 
+// "1º serviço: ... 2º serviço: ..." — cada serviço em uma linha (só quebra; o texto salvo não muda)
+function _statusQuebra(t) { return String(t == null ? '' : t).replace(/\s+(\d+º\s*serviço\s*:)/gi, '<br>$1'); }
 function _dispHfmt(h) { return (Math.round(h * 10) / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 'h'; }
 // horas e minutos: 8,4 h → 8h24 · 24 h → 24h · 0,9 h → 54min
 function _dispHM(h) { const t = Math.round(h * 60), hh = Math.floor(t / 60), mm = t % 60; return t === 0 ? '0h' : hh === 0 ? mm + 'min' : (mm ? hh + 'h' + String(mm).padStart(2, '0') : hh + 'h'); }
@@ -24299,7 +24301,7 @@ function _renderTabela(lista, tbodyId) {
           : (r.reclamacao||'—')}
       </td>
       <td style="padding:8px 10px;vertical-align:middle;border-bottom:1px solid #e8edf4;text-align:center">
-        <div style="background:${statusBg};color:${statusCor};border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;line-height:1.5;word-break:break-word;text-align:center">${r.status||'—'}</div>
+        <div style="background:${statusBg};color:${statusCor};border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;line-height:1.5;word-break:break-word;text-align:center">${_statusQuebra(r.status||'—')}</div>
       </td>
       <td style="padding:8px 10px;vertical-align:middle;border-bottom:1px solid #e8edf4;text-align:center;max-width:150px">
         ${r.mecanico
@@ -25885,7 +25887,7 @@ async function capturarTelaIndisp() {
           <td style="padding:5px 8px;font-weight:700;font-size:11px;text-align:center;white-space:nowrap;color:${semSaida?'#D97706':'#16A34A'}">${hrs}</td>
           <td style="padding:5px 8px;font-size:9px;color:#374151;text-align:center;word-break:break-word;line-height:1.3">${r.reclamacao||'—'}</td>
           <td style="padding:5px 8px;font-size:9px;color:#64748b;text-align:center;white-space:nowrap">${r.tipoManut||'—'}</td>
-          <td style="padding:5px 8px;font-size:9px;text-align:center"><div style="background:${semSaida?'#FEF3C7':'#DCFCE7'};color:${semSaida?'#92400e':'#166534'};border-radius:6px;padding:3px 7px;font-size:9px;font-weight:600;line-height:1.4;word-break:break-word;text-align:center">${r.status||'—'}</div></td>
+          <td style="padding:5px 8px;font-size:9px;text-align:center"><div style="background:${semSaida?'#FEF3C7':'#DCFCE7'};color:${semSaida?'#92400e':'#166534'};border-radius:6px;padding:3px 7px;font-size:9px;font-weight:600;line-height:1.4;word-break:break-word;text-align:center">${_statusQuebra(r.status||'—')}</div></td>
           <td style="padding:5px 8px;font-size:9px;text-align:center;max-width:110px">${_previsaoLiberacaoBadgesHTML(r, {curto:true, justify:'center'})}</td>
         </tr>`;
       }).join('');
@@ -26433,7 +26435,7 @@ function renderHistorico(lista) {
       <td style="padding:10px 12px;text-align:center;font-weight:800;font-size:14px;color:#16A34A">${hrs}</td>
       <td style="padding:10px 12px;font-size:12.5px;color:#374151;word-break:break-word;line-height:1.5">${r.reclamacao||'—'}</td>
       <td style="padding:10px 12px;font-size:12.5px">
-        <div style="background:#DCFCE7;color:#166534;border-radius:8px;padding:7px 11px;font-weight:600;word-break:break-word;line-height:1.5;text-align:left">${r.status||'—'}</div>
+        <div style="background:#DCFCE7;color:#166534;border-radius:8px;padding:7px 11px;font-weight:600;word-break:break-word;line-height:1.5;text-align:left">${_statusQuebra(r.status||'—')}</div>
       </td>
       <td style="padding:10px 12px;text-align:center">
         <div class="edit-only hist-acoes">
@@ -26863,7 +26865,7 @@ async function exportarHistoricoPDF(servicoFiltro) {
       <td style="padding:7px 10px;font-size:10px;color:#16a34a;font-weight:700">${fmtDT(r.saida)}</td>
       <td style="padding:7px 10px;font-size:11px;font-weight:800;text-align:center;color:#16A34A">${hrs}</td>
       <td style="padding:7px 10px;font-size:10px;color:#374151;word-break:break-word;max-width:200px">${r.reclamacao||'—'}</td>
-      <td style="padding:7px 10px;font-size:10px;word-break:break-word;max-width:220px"><div style="background:#DCFCE7;color:#166534;border-radius:6px;padding:3px 7px;font-weight:600;line-height:1.4">${r.status||'—'}</div></td>
+      <td style="padding:7px 10px;font-size:10px;word-break:break-word;max-width:220px"><div style="background:#DCFCE7;color:#166534;border-radius:6px;padding:3px 7px;font-weight:600;line-height:1.4">${_statusQuebra(r.status||'—')}</div></td>
     </tr>`;
   }).join('');
 
@@ -27139,7 +27141,7 @@ function renderMobHist() {
         ${_mobField('Saída', saida)}
       </div>
       ${reclam && reclam !== '—' ? `<div class="mci-obs-wrap"><div class="mci-obs-label">Reclamação / OS</div><div class="mci-obs-txt">${reclam}</div></div>` : ''}
-      ${status && status !== '—' ? `<div class="mci-obs-wrap" style="padding-top:0"><div class="mci-obs-label">Último Status</div><div class="mci-obs-txt status-chip-fixo" style="background:#dcfce7;color:#166534">${status}</div></div>` : ''}
+      ${status && status !== '—' ? `<div class="mci-obs-wrap" style="padding-top:0"><div class="mci-obs-label">Último Status</div><div class="mci-obs-txt status-chip-fixo" style="background:#dcfce7;color:#166534;white-space:pre-line">${status}</div></div>` : ''}
       ${id ? `<div class="edit-only" style="padding:10px 14px;display:flex;gap:8px;border-top:1px solid #f1f5f9">
         <button onclick="restaurarDoHistorico('${id}')" style="flex:1;background:#f1f5f9;color:#1B3A6D;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-size:12px;font-weight:700;cursor:pointer">↩️ Restaurar</button>
         <button class="edit-only" onclick="excluirRegistroHist('${id}')" style="flex:1;background:#FEF2F2;color:#DC2626;border:1px solid #fecaca;border-radius:10px;padding:8px;font-size:12px;font-weight:700;cursor:pointer">🗑 Excluir</button>

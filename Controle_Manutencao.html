@@ -10628,15 +10628,27 @@ async function _equipeCarregar(forcar) {
 }
 function _equipeAgrupar(regs) {
   const P = {}, T = { os: regs.length, min: 0, ter: 0 };
-  const get = (nome, ter) => { const k = String(nome).toUpperCase().replace(/^TERCEIRO:\s*/, ''); return P[k] || (P[k] = { nome: k, ter: !!ter, exec: 0, aj: 0, min: 0, tipos: {} }); };
+  const get = (nome, ter) => { const k = String(nome).toUpperCase().replace(/^TERCEIRO:\s*/, ''); return P[k] || (P[k] = { nome: k, ter: !!ter, exec: 0, aj: 0, min: 0, tipos: {}, oss: [] }); };
   regs.forEach(r => {
     const aj = Array.isArray(r.ajudantes) ? r.ajudantes : (r.ajudantes ? Object.values(r.ajudantes) : []);
     const n = 1 + aj.length, parte = (Number(r.min) || 0) / n;
     T.min += Number(r.min) || 0; if (r.terceiro) T.ter++;
-    const e = get(r.executante, r.terceiro); e.exec++; e.min += parte; e.tipos[r.tipo || '-'] = (e.tipos[r.tipo || '-'] || 0) + 1;
-    aj.forEach(nm => { const p = get(nm, false); p.aj++; p.min += parte; p.tipos[r.tipo || '-'] = (p.tipos[r.tipo || '-'] || 0) + 1; });
+    const e = get(r.executante, r.terceiro); e.exec++; e.oss.push({ r, papel: 'Executante' }); e.min += parte; e.tipos[r.tipo || '-'] = (e.tipos[r.tipo || '-'] || 0) + 1;
+    aj.forEach(nm => { const p = get(nm, false); p.aj++; p.oss.push({ r, papel: 'Ajudante' }); p.min += parte; p.tipos[r.tipo || '-'] = (p.tipos[r.tipo || '-'] || 0) + 1; });
   });
   return { lista: Object.values(P), T };
+}
+function _equipeToggle(i) {
+  const d = document.getElementById('eq-det-' + i); if (!d) return;
+  d.style.display = d.style.display === 'none' ? '' : 'none';
+}
+function _equipeDetalhe(p) {
+  const fd = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] : '') : '-'; };
+  const nt = { corretiva: 'Corretiva', preventiva: 'Preventiva', solda: 'Solda', eletrico: 'Elétrico', hidraulico: 'Hidráulico' };
+  const oss = p.oss.slice().sort((x, y) => String(y.r.saida).localeCompare(String(x.r.saida)));
+  const th = 'text-align:left;padding:4px 8px;font-size:11px;color:#475569;border-bottom:1px solid #cbd5e1', td = 'padding:4px 8px;font-size:12px;border-bottom:1px solid #e2e8f0;text-align:left';
+  return `<div style="font-size:11px;font-weight:800;color:#334155;margin-bottom:4px">OS de ${escapeHtml(p.nome)} (${oss.length})</div><table style="border-collapse:collapse;background:#fff;border-radius:6px"><thead><tr><th style="${th}">OS</th><th style="${th}">Placa</th><th style="${th}">Conclusão</th><th style="${th}">Tipo</th><th style="${th}">Participou como</th><th style="${th}">Tempo da OS</th></tr></thead><tbody>` +
+    oss.map(o => { const r = o.r, m = Number(r.min) || 0; return `<tr><td style="${td};font-weight:700">#${escapeHtml(String(r.numero == null ? '' : r.numero))}</td><td style="${td}">${escapeHtml(String(r.placa || '-'))}</td><td style="${td}">${fd(r.saida)}</td><td style="${td}">${escapeHtml(nt[r.tipo] || r.tipo || '-')}</td><td style="${td}">${o.papel}</td><td style="${td}">${m ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : '-'}</td></tr>`; }).join('') + '</tbody></table>';
 }
 async function _dispRenderEquipe(F, busca, corpo, kp, nota) {
   corpo.innerHTML = '<div style="padding:28px;text-align:center;color:#94a3b8">⏳ Carregando produtividade da equipe…</div>';
@@ -10656,10 +10668,11 @@ async function _dispRenderEquipe(F, busca, corpo, kp, nota) {
   const maxOS = Math.max(1, ...lista.map(tot));
   const cols = ['Pos.', 'Pessoa', 'OS executante', 'OS ajudante', 'Total de OS', 'Serviço mais frequente'];
   corpo.innerHTML = lista.length ? `<table style="width:100%;border-collapse:collapse"><thead><tr>${cols.map(c => `<th style="${_dispTh}">${c}</th>`).join('')}<th style="${_dispTh}">Participação</th></tr></thead><tbody>` + lista.map((p, i) => {
-    return `<tr style="${i % 2 ? 'background:#f8fafc' : ''}"><td style="${_dispTd};font-weight:800">${i + 1}º</td><td style="${_dispTd};text-align:left;font-weight:700">${escapeHtml(p.nome)}${p.ter ? ' <span style="background:#FEF3C7;color:#92400E;border-radius:6px;padding:1px 6px;font-size:9px;font-weight:800">TERCEIRO</span>' : ''}</td><td style="${_dispTd}">${p.exec}</td><td style="${_dispTd}">${p.aj}</td><td style="${_dispTd};font-weight:800;color:#166534">${tot(p)}</td><td style="${_dispTd}">${escapeHtml(tipoTop(p))}</td><td style="${_dispTd};min-width:140px;text-align:left"><div style="background:#e2e8f0;border-radius:6px;height:10px"><div style="background:#16A34A;height:10px;border-radius:6px;width:${Math.max(4, Math.round(tot(p) / maxOS * 100))}%"></div></div></td></tr>`;
+    return `<tr class="eq-lin" onclick="_equipeToggle(${i})" title="Clique para ver as OS" style="cursor:pointer;${i % 2 ? 'background:#f8fafc' : ''}"><td style="${_dispTd};font-weight:800">${i + 1}º</td><td style="${_dispTd};text-align:left;font-weight:700">${escapeHtml(p.nome)}${p.ter ? ' <span style="background:#FEF3C7;color:#92400E;border-radius:6px;padding:1px 6px;font-size:9px;font-weight:800">TERCEIRO</span>' : ''}</td><td style="${_dispTd}">${p.exec}</td><td style="${_dispTd}">${p.aj}</td><td style="${_dispTd};font-weight:800;color:#166534">${tot(p)}</td><td style="${_dispTd}">${escapeHtml(tipoTop(p))}</td><td style="${_dispTd};min-width:140px;text-align:left"><div style="background:#e2e8f0;border-radius:6px;height:10px"><div style="background:#16A34A;height:10px;border-radius:6px;width:${Math.max(4, Math.round(tot(p) / maxOS * 100))}%"></div></div></td></tr>
+      <tr id="eq-det-${i}" style="display:none"><td colspan="7" style="padding:8px 12px 12px 40px;background:#f1f5f9;border-bottom:1px solid #e2e8f0">${_equipeDetalhe(p)}</td></tr>`;
   }).join('') + '</tbody></table>' : '<div style="padding:28px;text-align:center;color:#94a3b8">Nenhuma OS concluída neste mês chegou do Sistema OS. As OS concluídas <b>a partir da atualização</b> passam a aparecer aqui.</div>';
   _dispUltimo = lista.length ? { titulo: 'Produtividade da Equipe', cols, rows: lista.map((p, i) => [(i + 1) + 'º', p.nome + (p.ter ? ' (terceiro)' : ''), p.exec, p.aj, tot(p), tipoTop(p)]) } : null;
-  nota.innerHTML = 'Dados enviados pelo <b>Sistema OS</b> quando cada OS é concluída (só OS concluídas depois da atualização). Conta as <b>OS em que a pessoa participou</b>, como executante ou como ajudante. Não mostra horas: o veículo pode ficar dias parado sem que o mecânico trabalhe o tempo todo (jornada de trabalho).';
+  nota.innerHTML = 'Dados enviados pelo <b>Sistema OS</b> quando cada OS é concluída (só OS concluídas depois da atualização). Conta as <b>OS em que a pessoa participou</b>, como executante ou como ajudante. <b>Clique numa pessoa para ver as OS dela.</b> Não mostra horas: o veículo pode ficar dias parado sem que o mecânico trabalhe o tempo todo (jornada de trabalho).';
 }
 
 function renderDisp() {

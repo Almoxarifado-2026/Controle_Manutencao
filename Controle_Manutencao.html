@@ -10651,13 +10651,38 @@ function _equipeNumOS(r) {
   } catch (e) {}
   return '<span style="color:#94a3b8" title="Nº impresso ainda não consta no histórico; este é o nº interno do Sistema OS">#' + escapeHtml(String(r.numero == null ? '' : r.numero)) + '</span>';
 }
+let _equipeRegsAtual = [];
+function _equipeAbrirOS(num) {
+  const r = (_equipeRegsAtual || []).find(x => Number(x.numero) === Number(num)) || {};
+  const h = (typeof HIST_MANUT !== 'undefined' && Array.isArray(HIST_MANUT)) ? HIST_MANUT.find(x => x && x.id === 'h_os_' + num) : null;
+  const e = escapeHtml, nome = v => String(v || '').replace(/^Terceiro:\s*/i, '');
+  const fd = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] : '') : (v ? String(v) : '-'); };
+  const aj = Array.isArray(r.ajudantes) ? r.ajudantes : (r.ajudantes ? Object.values(r.ajudantes) : []);
+  const mm = Number(r.min) || 0;
+  const L = (t, v) => `<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase">${t}</div><div style="font-size:13px;color:#0f172a;white-space:pre-wrap">${v ? e(String(v)) : '<span style="color:#94a3b8">não informado</span>'}</div></div>`;
+  const placa = (h && h.placa) || r.placa || '-';
+  const html = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px">`
+    + L('Nº da OS', h && h.numero_os ? h.numero_os : '#' + num) + L('Placa', placa + (h && h.reboque ? ' / ' + h.reboque : ''))
+    + L('Tipo', (h && h.tipoManut) || r.tipo) + L('Serviço', h && h.servico)
+    + L('Entrada', h && fd(h.entrada)) + L('Conclusão', fd((h && h.saida) || r.saida))
+    + L('Executante', nome(r.executante || (h && h.mecanico)) + (r.terceiro ? ' (terceiro)' : '')) + L('Ajudantes', aj.map(nome).join(', '))
+    + L('Tempo líquido da OS', mm ? Math.floor(mm / 60) + 'h' + String(mm % 60).padStart(2, '0') : '') + L('KM', h && h.km ? h.km : '')
+    + `</div>` + L('Reclamação / defeito', h && h.reclamacao) + L('O que foi feito (observação da conclusão)', h && h.status)
+    + (h ? '' : '<div style="font-size:11px;color:#B45309">O histórico ainda não tem o registro completo desta OS (reclamação e observação).</div>');
+  const old = document.getElementById('eq-os-modal'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.id = 'eq-os-modal';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.onclick = ev => { if (ev.target === ov) ov.remove(); };
+  ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:18px 22px;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:800;color:#0f172a">📄 Ordem de Serviço</div><button type="button" onclick="document.getElementById('eq-os-modal').remove()" style="background:#e2e8f0;border:0;border-radius:6px;padding:4px 12px;font-weight:800;cursor:pointer">✕ Fechar</button></div>${html}</div>`;
+  document.body.appendChild(ov);
+}
 function _equipeDetalhe(p) {
   const fd = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] : '') : '-'; };
   const nt = { corretiva: 'Corretiva', preventiva: 'Preventiva', solda: 'Solda', eletrico: 'Elétrico', hidraulico: 'Hidráulico' };
   const oss = p.oss.slice().sort((x, y) => String(y.r.saida).localeCompare(String(x.r.saida)));
   const th = 'text-align:left;padding:4px 8px;font-size:11px;color:#475569;border-bottom:1px solid #cbd5e1', td = 'padding:4px 8px;font-size:12px;border-bottom:1px solid #e2e8f0;text-align:left';
-  return `<div style="font-size:11px;font-weight:800;color:#334155;margin-bottom:4px">OS de ${escapeHtml(p.nome)} (${oss.length})</div><table style="border-collapse:collapse;background:#fff;border-radius:6px"><thead><tr><th style="${th}">OS</th><th style="${th}">Placa</th><th style="${th}">Conclusão</th><th style="${th}">Tipo</th><th style="${th}">Participou como</th><th style="${th}">Tempo da OS</th></tr></thead><tbody>` +
-    oss.map(o => { const r = o.r, m = Number(r.min) || 0; return `<tr><td style="${td};font-weight:700">${_equipeNumOS(r)}</td><td style="${td}">${escapeHtml(String(r.placa || '-'))}</td><td style="${td}">${fd(r.saida)}</td><td style="${td}">${escapeHtml(nt[r.tipo] || r.tipo || '-')}</td><td style="${td}">${o.papel}</td><td style="${td}">${m ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : '-'}</td></tr>`; }).join('') + '</tbody></table>';
+  return `<div style="font-size:11px;font-weight:800;color:#334155;margin-bottom:4px">OS de ${escapeHtml(p.nome)} (${oss.length})</div><table style="border-collapse:collapse;background:#fff;border-radius:6px"><thead><tr><th style="${th}">OS</th><th style="${th}">Placa</th><th style="${th}">Conclusão</th><th style="${th}">Tipo</th><th style="${th}">Participou como</th><th style="${th}">Tempo da OS</th><th style="${th}"></th></tr></thead><tbody>` +
+    oss.map(o => { const r = o.r, m = Number(r.min) || 0; return `<tr><td style="${td};font-weight:700">${_equipeNumOS(r)}</td><td style="${td}">${escapeHtml(String(r.placa || '-'))}</td><td style="${td}">${fd(r.saida)}</td><td style="${td}">${escapeHtml(nt[r.tipo] || r.tipo || '-')}</td><td style="${td}">${o.papel}</td><td style="${td}">${m ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : '-'}</td><td style="${td}"><button type="button" onclick="_equipeAbrirOS(${Number(r.numero) || 0})" style="background:#1D4ED8;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:800;cursor:pointer">📄 Abrir OS</button></td></tr>`; }).join('') + '</tbody></table>';
 }
 async function _dispRenderEquipe(F, busca, corpo, kp, nota) {
   corpo.innerHTML = '<div style="padding:28px;text-align:center;color:#94a3b8">⏳ Carregando produtividade da equipe…</div>';
@@ -10666,6 +10691,7 @@ async function _dispRenderEquipe(F, busca, corpo, kp, nota) {
   if (_dispVista !== 'equipe') return; // trocou de aba enquanto carregava
   const A = +F.a, B = +F.b;
   const regs = (todas || []).filter(r => { const t = +new Date(r.saida); return t >= A && t < B; });
+  _equipeRegsAtual = regs;
   const G = _equipeAgrupar(regs);
   const tot = p => p.exec + p.aj;
   const lista = G.lista.filter(p => !busca || p.nome.includes(busca)).sort((x, y) => tot(y) - tot(x) || y.exec - x.exec || x.nome.localeCompare(y.nome));

@@ -10628,13 +10628,13 @@ async function _equipeCarregar(forcar) {
 }
 function _equipeAgrupar(regs) {
   const P = {}, T = { os: regs.length, min: 0, ter: 0 };
-  const get = (nome, ter) => { const k = String(nome).toUpperCase().replace(/^TERCEIRO:\s*/, ''); return P[k] || (P[k] = { nome: k, ter: !!ter, exec: 0, aj: 0, min: 0, tipos: {}, oss: [] }); };
+  const get = (nome, ter) => { const k = String(nome).toUpperCase().replace(/^TERCEIRO:\s*/, ''); const p = P[k] || (P[k] = { nome: k, ter: false, exec: 0, aj: 0, min: 0, tipos: {}, oss: [] }); if (ter) p.ter = true; return p; };
   regs.forEach(r => {
     const aj = Array.isArray(r.ajudantes) ? r.ajudantes : (r.ajudantes ? Object.values(r.ajudantes) : []);
     const n = 1 + aj.length, parte = (Number(r.min) || 0) / n;
     T.min += Number(r.min) || 0; if (r.terceiro) T.ter++;
     const e = get(r.executante, r.terceiro); e.exec++; e.oss.push({ r, papel: 'Executante' }); e.min += parte; e.tipos[r.tipo || '-'] = (e.tipos[r.tipo || '-'] || 0) + 1;
-    aj.forEach(nm => { const p = get(nm, false); p.aj++; p.oss.push({ r, papel: 'Ajudante' }); p.min += parte; p.tipos[r.tipo || '-'] = (p.tipos[r.tipo || '-'] || 0) + 1; });
+    aj.forEach(nm => { const p = get(nm, /^\s*terceiro:/i.test(String(nm))); p.aj++; p.oss.push({ r, papel: 'Ajudante' }); p.min += parte; p.tipos[r.tipo || '-'] = (p.tipos[r.tipo || '-'] || 0) + 1; });
   });
   return { lista: Object.values(P), T };
 }

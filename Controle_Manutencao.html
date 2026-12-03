@@ -10642,13 +10642,22 @@ function _equipeToggle(i) {
   const d = document.getElementById('eq-det-' + i); if (!d) return;
   d.style.display = d.style.display === 'none' ? '' : 'none';
 }
+// Nº da OS impresso (o mesmo do histórico). Cai no nº interno do Sistema OS só se o histórico ainda não tiver o registro.
+function _equipeNumOS(r) {
+  try {
+    const h = (typeof HIST_MANUT !== 'undefined' && Array.isArray(HIST_MANUT)) ? HIST_MANUT.find(x => x && x.id === 'h_os_' + r.numero) : null;
+    const n = h && h.numero_os ? String(h.numero_os).trim() : '';
+    if (n) return escapeHtml(n);
+  } catch (e) {}
+  return '<span style="color:#94a3b8" title="Nº impresso ainda não consta no histórico; este é o nº interno do Sistema OS">#' + escapeHtml(String(r.numero == null ? '' : r.numero)) + '</span>';
+}
 function _equipeDetalhe(p) {
   const fd = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] : '') : '-'; };
   const nt = { corretiva: 'Corretiva', preventiva: 'Preventiva', solda: 'Solda', eletrico: 'Elétrico', hidraulico: 'Hidráulico' };
   const oss = p.oss.slice().sort((x, y) => String(y.r.saida).localeCompare(String(x.r.saida)));
   const th = 'text-align:left;padding:4px 8px;font-size:11px;color:#475569;border-bottom:1px solid #cbd5e1', td = 'padding:4px 8px;font-size:12px;border-bottom:1px solid #e2e8f0;text-align:left';
   return `<div style="font-size:11px;font-weight:800;color:#334155;margin-bottom:4px">OS de ${escapeHtml(p.nome)} (${oss.length})</div><table style="border-collapse:collapse;background:#fff;border-radius:6px"><thead><tr><th style="${th}">OS</th><th style="${th}">Placa</th><th style="${th}">Conclusão</th><th style="${th}">Tipo</th><th style="${th}">Participou como</th><th style="${th}">Tempo da OS</th></tr></thead><tbody>` +
-    oss.map(o => { const r = o.r, m = Number(r.min) || 0; return `<tr><td style="${td};font-weight:700">#${escapeHtml(String(r.numero == null ? '' : r.numero))}</td><td style="${td}">${escapeHtml(String(r.placa || '-'))}</td><td style="${td}">${fd(r.saida)}</td><td style="${td}">${escapeHtml(nt[r.tipo] || r.tipo || '-')}</td><td style="${td}">${o.papel}</td><td style="${td}">${m ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : '-'}</td></tr>`; }).join('') + '</tbody></table>';
+    oss.map(o => { const r = o.r, m = Number(r.min) || 0; return `<tr><td style="${td};font-weight:700">${_equipeNumOS(r)}</td><td style="${td}">${escapeHtml(String(r.placa || '-'))}</td><td style="${td}">${fd(r.saida)}</td><td style="${td}">${escapeHtml(nt[r.tipo] || r.tipo || '-')}</td><td style="${td}">${o.papel}</td><td style="${td}">${m ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : '-'}</td></tr>`; }).join('') + '</tbody></table>';
 }
 async function _dispRenderEquipe(F, busca, corpo, kp, nota) {
   corpo.innerHTML = '<div style="padding:28px;text-align:center;color:#94a3b8">⏳ Carregando produtividade da equipe…</div>';

@@ -10659,9 +10659,9 @@ function _equipeAbrirOS(num) {
   const fd = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] : '') : (v ? String(v) : '-'); };
   const aj = Array.isArray(r.ajudantes) ? r.ajudantes : (r.ajudantes ? Object.values(r.ajudantes) : []);
   const mm = Number(r.min) || 0;
-  const L = (t, v) => `<div style="margin-bottom:10px"><div style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase">${t}</div><div style="font-size:13px;color:#0f172a;white-space:pre-wrap">${v ? e(String(v)) : '<span style="color:#94a3b8">não informado</span>'}</div></div>`;
+  const L = (t, v) => `<div style="margin-bottom:16px"><div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase">${t}</div><div style="font-size:17px;line-height:1.45;color:#0f172a;white-space:pre-wrap">${v ? e(String(v)) : '<span style="color:#94a3b8">não informado</span>'}</div></div>`;
   const placa = (h && h.placa) || r.placa || '-';
-  const html = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px">`
+  const html = `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 28px">`
     + L('Nº da OS', h && h.numero_os ? h.numero_os : '#' + num) + L('Placa', placa + (h && h.reboque ? ' / ' + h.reboque : ''))
     + L('Tipo', (h && h.tipoManut) || r.tipo) + L('Serviço', h && h.servico)
     + L('Entrada', h && fd(h.entrada)) + L('Conclusão', fd((h && h.saida) || r.saida))
@@ -10673,7 +10673,7 @@ function _equipeAbrirOS(num) {
   const ov = document.createElement('div'); ov.id = 'eq-os-modal';
   ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
   ov.onclick = ev => { if (ev.target === ov) ov.remove(); };
-  ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:18px 22px;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:16px;font-weight:800;color:#0f172a">📄 Ordem de Serviço</div><button type="button" onclick="document.getElementById('eq-os-modal').remove()" style="background:#e2e8f0;border:0;border-radius:6px;padding:4px 12px;font-weight:800;cursor:pointer">✕ Fechar</button></div>${html}</div>`;
+  ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:1180px;width:94vw;min-height:60vh;max-height:94vh;overflow:auto;padding:26px 34px;box-shadow:0 10px 40px rgba(0,0,0,.35)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:22px;font-weight:800;color:#0f172a">📄 Ordem de Serviço</div><button type="button" onclick="document.getElementById('eq-os-modal').remove()" style="background:#e2e8f0;border:0;border-radius:6px;padding:4px 12px;font-weight:800;cursor:pointer">✕ Fechar</button></div>${html}</div>`;
   document.body.appendChild(ov);
 }
 function _equipeDetalhe(p) {

@@ -26441,6 +26441,7 @@ function renderHistorico(lista) {
       </td>
       <td style="padding:10px 12px;text-align:center">
         <div class="edit-only hist-acoes">
+          <button onclick="editarRegistroHist('${r.id}')" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #bfdbfe;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='#EFF6FF'">✏️ Editar</button>
           <button onclick="restaurarDoHistorico('${r.id}')" style="background:#f1f5f9;color:#1B3A6D;border:1px solid #cbd5e1;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='#f1f5f9'">↩️ Restaurar</button>
           <button class="edit-only" onclick="excluirRegistroHist('${r.id}')" style="background:#FEF2F2;color:#DC2626;border:1px solid #fecaca;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap" onmouseover="this.style.background='#fee2e2'" onmouseout="this.style.background='#FEF2F2'">🗑 Excluir</button>
         </div>
@@ -26756,6 +26757,63 @@ async function limparHistorico() {
   }
 }
 
+// ✏️ Editar um registro do Histórico sem precisar restaurá-lo para Indisponíveis.
+function editarRegistroHist(id) {
+  if (!_checkEdicao()) return;
+  const r = HIST_MANUT.find(x => x && x.id === id); if (!r) return;
+  const e = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const dt = v => String(v || '').slice(0, 16);
+  const lin = (t, sep) => String(t || '').split(sep).map(x => x.trim()).filter(Boolean).join('\n');
+  const rec = lin(r.reclamacao, /\s+\/\s+/), st = String(r.status || '').replace(/\s+(\d+º\s*serviço\s*:)/gi, '\n$1');
+  const sel = (v, o) => o.map(([k, t]) => `<option value="${k}"${String(v || '').toLowerCase() === k.toLowerCase() ? ' selected' : ''}>${t}</option>`).join('');
+  const I = 'width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;font-family:inherit';
+  const L = t => `<label style="display:block;font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;margin:10px 0 4px">${t}</label>`;
+  const old = document.getElementById('hist-edit-modal'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.id = 'hist-edit-modal';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML = `<div style="background:#fff;border-radius:12px;max-width:900px;width:94vw;max-height:94vh;overflow:auto;padding:22px 28px;box-shadow:0 10px 40px rgba(0,0,0,.35)">
+    <div style="font-size:20px;font-weight:800;color:#0f172a;margin-bottom:6px">✏️ Editar registro do Histórico</div>
+    <div style="font-size:12px;color:#64748b">Altera só este registro no Controle de Manutenção.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px">
+      <div>${L('Nº da OS')}<input id="he-os" style="${I}" value="${e(r.numero_os)}"></div>
+      <div>${L('Placa')}<input id="he-placa" style="${I}" value="${e(r.placa)}"></div>
+      <div>${L('Tipo do equipamento')}<input id="he-tipoeq" style="${I}" value="${e(r.tipoEquip)}"></div>
+      <div>${L('Serviço')}<select id="he-serv" style="${I}">${sel(r.servico, [['interno', 'Interno'], ['externo', 'Externo'], ['solda', 'Solda']])}</select></div>
+      <div>${L('Entrada')}<input id="he-ent" type="datetime-local" style="${I}" value="${e(dt(r.entrada))}"></div>
+      <div>${L('Saída')}<input id="he-sai" type="datetime-local" style="${I}" value="${e(dt(r.saida))}"></div>
+    </div>
+    ${L('Reclamação / OS (um serviço por linha)')}<textarea id="he-rec" rows="4" style="${I}">${e(rec)}</textarea>
+    ${L('Último status (um serviço por linha)')}<textarea id="he-st" rows="5" style="${I}">${e(st)}</textarea>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+      <button type="button" onclick="document.getElementById('hist-edit-modal').remove()" style="background:#e2e8f0;border:0;border-radius:8px;padding:9px 18px;font-weight:700;cursor:pointer">Cancelar</button>
+      <button type="button" onclick="salvarEdicaoHist('${e(id)}')" style="background:#16A34A;color:#fff;border:0;border-radius:8px;padding:9px 22px;font-weight:800;cursor:pointer">💾 Salvar</button>
+    </div></div>`;
+  ov.onclick = ev => { if (ev.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+}
+function salvarEdicaoHist(id) {
+  if (!_checkEdicao()) return;
+  const r = HIST_MANUT.find(x => x && x.id === id); if (!r) return;
+  const v = k => document.getElementById(k).value;
+  const ent = v('he-ent'), sai = v('he-sai');
+  if (ent && sai && sai < ent) { alert('A saída não pode ser antes da entrada.'); return; }
+  const placa = v('he-placa').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim();
+  if (!placa) { alert('Informe a placa.'); return; }
+  r.numero_os = v('he-os').trim();
+  r.placa = placa;
+  r.tipoEquip = v('he-tipoeq').trim().toUpperCase();
+  r.servico = v('he-serv');
+  if (ent) r.entrada = ent;
+  if (sai) r.saida = sai;
+  r.reclamacao = v('he-rec').split('\n').map(x => x.trim()).filter(Boolean).join(' / ');
+  r.status = v('he-st').split('\n').map(x => x.trim()).filter(Boolean).join(' ');
+  _histManutIdsTocados.add(id);
+  document.getElementById('hist-edit-modal').remove();
+  salvarHistLS();
+  _histFiltrado = null;
+  renderHistorico();
+  mostrarIndicador('✅ Registro do histórico atualizado!', '#bbf7d0');
+}
 function restaurarDoHistorico(id) {
   if (!_checkEdicao()) return;
   const idx = HIST_MANUT.findIndex(r => r.id === id);

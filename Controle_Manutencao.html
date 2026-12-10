@@ -3885,11 +3885,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size:13px;font-weight:600;color:#1D4ED8;white-space:nowrap">📅 Data prevista:</span>
             <input type="datetime-local" id="indisp-prev-lib" style="flex:1;padding:6px 10px;border:1px solid #dbe4f0;border-radius:10px;font-size:13px;background:#fff;min-width:0">
           </label>
-          <!-- Opção 1b: aguardando guincho/reboque (veículo ainda não chegou na oficina) -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-guincho">
-            <input type="checkbox" id="indisp-guincho" onchange="onPrevTipoChange()" style="accent-color:#CA8A04;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🚛 Aguardando Guincho/Reboque</span>
-            <span style="font-size:12px;color:#94a3b8">(veículo parado, ainda não chegou na oficina)</span>
+          <!-- Opção 3b: aguardando aprovação -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-aprovacao">
+            <input type="checkbox" id="indisp-aprovacao" onchange="onPrevTipoChange()" style="accent-color:#4F46E5;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">✍️ Aguardando Aprovação</span>
+            <span style="font-size:12px;color:#94a3b8">(orçamento já chegou, falta aprovar)</span>
           </label>
           <!-- Opção 1c: aguardando chegada do veículo (preventiva agendada, veículo ainda em viagem) -->
           <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-chegada">
@@ -3897,23 +3897,35 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size:13px;font-weight:600;color:#475569">🛣️ Aguardando Chegada do Veículo</span>
             <span style="font-size:12px;color:#94a3b8">(agendado, veículo ainda em viagem)</span>
           </label>
-          <!-- Opção 2: diagnóstico -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-diagnostico">
-            <input type="checkbox" id="indisp-diagnostico" onchange="onPrevTipoChange()" style="accent-color:#7C3AED;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🔍 Em Diagnóstico</span>
-            <span style="font-size:12px;color:#94a3b8">(aguardando avaliação)</span>
+          <!-- Nova opção: Aguardando Compra de Peça -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-compra">
+            <input type="checkbox" id="indisp-compra" onchange="onPrevTipoChange()" style="accent-color:#7C2D12;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🛒 Aguardando Compra de Peça</span>
+            <span style="font-size:12px;color:#94a3b8">(pedido de compra ainda não feito)</span>
+          </label>
+          <!-- Opção 4b: aguardando enviar para o prestador de serviço -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-envio-prestador">
+            <input type="checkbox" id="indisp-envio-prestador" onchange="onPrevTipoChange()" style="accent-color:#DB2777;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🚚 Aguardando Envio ao Prestador</span>
+            <span style="font-size:12px;color:#94a3b8">(aguardando enviar para o prestador de serviço)</span>
+          </label>
+          <!-- Opção 1b: aguardando guincho/reboque (veículo ainda não chegou na oficina) -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-guincho">
+            <input type="checkbox" id="indisp-guincho" onchange="onPrevTipoChange()" style="accent-color:#CA8A04;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🚛 Aguardando Guincho/Reboque</span>
+            <span style="font-size:12px;color:#94a3b8">(veículo parado, ainda não chegou na oficina)</span>
+          </label>
+          <!-- Nova opção: Aguardando Mecânico/Mão de Obra -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-mao-obra">
+            <input type="checkbox" id="indisp-mao-obra" onchange="onPrevTipoChange()" style="accent-color:#1E40AF;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">👷 Aguardando Mecânico/Mão de Obra</span>
+            <span style="font-size:12px;color:#94a3b8">(na oficina, sem mecânico disponível)</span>
           </label>
           <!-- Opção 3: aguardando orçamento -->
           <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-orcamento">
             <input type="checkbox" id="indisp-orcamento" onchange="onPrevTipoChange()" style="accent-color:#D97706;width:16px;height:16px;cursor:pointer">
             <span style="font-size:13px;font-weight:600;color:#475569">💰 Aguardando Orçamento</span>
             <span style="font-size:12px;color:#94a3b8">(aguardando o valor / proposta)</span>
-          </label>
-          <!-- Opção 3b: aguardando aprovação -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-aprovacao">
-            <input type="checkbox" id="indisp-aprovacao" onchange="onPrevTipoChange()" style="accent-color:#4F46E5;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">✍️ Aguardando Aprovação</span>
-            <span style="font-size:12px;color:#94a3b8">(orçamento já chegou, falta aprovar)</span>
           </label>
           <!-- Opção 4: aguardando peça -->
           <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-peca">
@@ -3927,59 +3939,35 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size:13px;font-weight:600;color:#475569;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><svg width="16" height="16" style="flex:0 0 16px;display:block" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1E293B"/><circle cx="12" cy="12" r="9" fill="none" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="2.2 1.5"/><circle cx="12" cy="12" r="5.4" fill="#FDA4AF"/><circle cx="12" cy="12" r="2" fill="#1E293B"/></svg>Aguardando Pneu/Recapagem</span>
             <span style="font-size:12px;color:#94a3b8">(pneu novo ou recapagem a caminho)</span>
           </label>
-          <!-- Nova opção: Aguardando Usinagem/Retífica -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-usinagem">
-            <input type="checkbox" id="indisp-usinagem" onchange="onPrevTipoChange()" style="accent-color:#8B5A2B;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">⚙️ Aguardando Usinagem/Retífica</span>
-            <span style="font-size:12px;color:#94a3b8">(peça na usinagem ou retífica)</span>
-          </label>
-          <!-- Nova opção: Em Garantia -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-garantia">
-            <input type="checkbox" id="indisp-garantia" onchange="onPrevTipoChange()" style="accent-color:#059669;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🛡️ Em Garantia</span>
-            <span style="font-size:12px;color:#94a3b8">(resolvendo com o fornecedor/fabricante)</span>
-          </label>
-          <!-- Nova opção: Retorno de Serviço (serviço já feito que voltou com problema) -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-retorno-servico">
-            <input type="checkbox" id="indisp-retorno-servico" onchange="onPrevTipoChange()" style="accent-color:#A21CAF;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🔁 Retorno de Serviço</span>
-            <span style="font-size:12px;color:#94a3b8">(serviço já feito que voltou com problema / retrabalho)</span>
-          </label>
-          <!-- Opção 4b: aguardando enviar para o prestador de serviço -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-envio-prestador">
-            <input type="checkbox" id="indisp-envio-prestador" onchange="onPrevTipoChange()" style="accent-color:#DB2777;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🚚 Aguardando Envio ao Prestador</span>
-            <span style="font-size:12px;color:#94a3b8">(aguardando enviar para o prestador de serviço)</span>
-          </label>
-          <!-- Opção 4c: veículo já está no prestador (serviço externo) -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-no-prestador">
-            <input type="checkbox" id="indisp-no-prestador" onchange="onPrevTipoChange()" style="accent-color:#EA580C;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🔧 No Prestador</span>
-            <span style="font-size:12px;color:#94a3b8">(veículo já está lá, aguardando o serviço)</span>
-          </label>
           <!-- Opção 4d: aguardando retorno do prestador (serviço pronto, falta buscar) -->
           <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-retorno-prestador">
             <input type="checkbox" id="indisp-retorno-prestador" onchange="onPrevTipoChange()" style="accent-color:#0D9488;width:16px;height:16px;cursor:pointer">
             <span style="font-size:13px;font-weight:600;color:#475569">↩️ Aguardando Retorno do Prestador</span>
             <span style="font-size:12px;color:#94a3b8">(serviço pronto, falta buscar o veículo)</span>
           </label>
-          <!-- Nova opção: Aguardando Mecânico/Mão de Obra -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-mao-obra">
-            <input type="checkbox" id="indisp-mao-obra" onchange="onPrevTipoChange()" style="accent-color:#1E40AF;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">👷 Aguardando Mecânico/Mão de Obra</span>
-            <span style="font-size:12px;color:#94a3b8">(na oficina, sem mecânico disponível)</span>
+          <!-- Nova opção: Aguardando Solda -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-solda">
+            <input type="checkbox" id="indisp-solda" onchange="onPrevTipoChange()" style="accent-color:#C2410C;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🔥 Aguardando Solda</span>
+            <span style="font-size:12px;color:#94a3b8">(aguardando o serviço de solda)</span>
           </label>
-          <!-- Nova opção: Serviço de Socorro -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-socorro">
-            <input type="checkbox" id="indisp-socorro" onchange="onPrevTipoChange()" style="accent-color:#B91C1C;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🆘 Serviço de Socorro</span>
-            <span style="font-size:12px;color:#94a3b8">(atendimento de socorro / veículo na estrada)</span>
+          <!-- Opção 6c: aguardando teste/inspeção final (serviço acabou, falta conferência interna antes de liberar) -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-teste">
+            <input type="checkbox" id="indisp-teste" onchange="onPrevTipoChange()" style="accent-color:#65A30D;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🧪 Aguardando Teste/Inspeção Final</span>
+            <span style="font-size:12px;color:#94a3b8">(serviço pronto, falta testar antes de liberar)</span>
           </label>
-          <!-- Nova opção: Funilaria e Pintura -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-funilaria">
-            <input type="checkbox" id="indisp-funilaria" onchange="onPrevTipoChange()" style="accent-color:#BE185D;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🔨 Funilaria e Pintura</span>
-            <span style="font-size:12px;color:#94a3b8">(serviço de funilaria / pintura)</span>
+          <!-- Nova opção: Aguardando Usinagem/Retífica -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-usinagem">
+            <input type="checkbox" id="indisp-usinagem" onchange="onPrevTipoChange()" style="accent-color:#8B5A2B;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">⚙️ Aguardando Usinagem/Retífica</span>
+            <span style="font-size:12px;color:#94a3b8">(peça na usinagem ou retífica)</span>
+          </label>
+          <!-- Opção 6b: aguardando vistoria/laudo (pronto, mas depende de inspeção/laudo pra voltar a rodar) -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-vistoria">
+            <input type="checkbox" id="indisp-vistoria" onchange="onPrevTipoChange()" style="accent-color:#C026D3;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">📝 Aguardando Vistoria/Laudo</span>
+            <span style="font-size:12px;color:#94a3b8">(pronto, depende de vistoria ou laudo)</span>
           </label>
           <!-- Nova opção: Alinhamento / Balanceamento -->
           <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-alinhamento">
@@ -3987,11 +3975,59 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size:13px;font-weight:600;color:#475569">⚖️ Alinhamento / Balanceamento</span>
             <span style="font-size:12px;color:#94a3b8">(alinhamento e balanceamento de rodas)</span>
           </label>
-          <!-- Nova opção: Serviço de Suspensão -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-suspensao">
-            <input type="checkbox" id="indisp-suspensao" onchange="onPrevTipoChange()" style="accent-color:#4D7C0F;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><svg width="16" height="16" style="flex:0 0 16px;display:block" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#3F6212" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2V5M12 5L18 6.8L6 9.6L18 12.4L6 15.2L18 18L12 19.6M12 19.6V22"/></svg>Serviço de Suspensão</span>
-            <span style="font-size:12px;color:#94a3b8">(molas, amortecedores, buchas, feixe de molas)</span>
+          <!-- Nova opção: Checklist Preventivo -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-checkprev">
+            <input type="checkbox" id="indisp-checkprev" onchange="onPrevTipoChange()" style="accent-color:#4338CA;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">📋 Checklist Preventivo</span>
+            <span style="font-size:12px;color:#94a3b8">(checklist de manutenção preventiva)</span>
+          </label>
+          <!-- Opção 2: diagnóstico -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-diagnostico">
+            <input type="checkbox" id="indisp-diagnostico" onchange="onPrevTipoChange()" style="accent-color:#7C3AED;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🔍 Em Diagnóstico</span>
+            <span style="font-size:12px;color:#94a3b8">(aguardando avaliação)</span>
+          </label>
+          <!-- Nova opção: Em Garantia -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-garantia">
+            <input type="checkbox" id="indisp-garantia" onchange="onPrevTipoChange()" style="accent-color:#059669;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🛡️ Em Garantia</span>
+            <span style="font-size:12px;color:#94a3b8">(resolvendo com o fornecedor/fabricante)</span>
+          </label>
+          <!-- Nova opção: Funilaria e Pintura -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-funilaria">
+            <input type="checkbox" id="indisp-funilaria" onchange="onPrevTipoChange()" style="accent-color:#BE185D;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🔨 Funilaria e Pintura</span>
+            <span style="font-size:12px;color:#94a3b8">(serviço de funilaria / pintura)</span>
+          </label>
+          <!-- Opção 6: lavagem e lubrificação -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-lavagem">
+            <input type="checkbox" id="indisp-lavagem" onchange="onPrevTipoChange()" style="accent-color:#0891B2;width:16px;height:16px;cursor:pointer">
+            <span id="label-lavagem-txt1" style="font-size:13px;font-weight:600;color:#475569">🧼 Lavagem e Lubrificação</span>
+            <span id="label-lavagem-txt2" style="font-size:12px;color:#94a3b8">(na lavagem/lubrificação)</span>
+          </label>
+          <!-- Opção 6: liberado -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-liberado">
+            <input type="checkbox" id="indisp-liberado" onchange="onPrevTipoChange()" style="accent-color:#16A34A;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">✅ Liberado</span>
+            <span style="font-size:12px;color:#94a3b8">(aguardando motorista buscar)</span>
+          </label>
+          <!-- Opção 4c: veículo já está no prestador (serviço externo) -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-no-prestador">
+            <input type="checkbox" id="indisp-no-prestador" onchange="onPrevTipoChange()" style="accent-color:#EA580C;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🔧 No Prestador</span>
+            <span style="font-size:12px;color:#94a3b8">(veículo já está lá, aguardando o serviço)</span>
+          </label>
+          <!-- Nova opção: Retorno de Serviço (serviço já feito que voltou com problema) -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-retorno-servico">
+            <input type="checkbox" id="indisp-retorno-servico" onchange="onPrevTipoChange()" style="accent-color:#A21CAF;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🔁 Retorno de Serviço</span>
+            <span style="font-size:12px;color:#94a3b8">(serviço já feito que voltou com problema / retrabalho)</span>
+          </label>
+          <!-- Nova opção: Borracharia / Troca de Pneu -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-borracharia">
+            <input type="checkbox" id="indisp-borracharia" onchange="onPrevTipoChange()" style="accent-color:#334155;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" style="flex:0 0 16px;display:block" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1E293B"/><circle cx="12" cy="12" r="6.5" fill="#CBD5E1"/><circle cx="12" cy="12" r="2.2" fill="#1E293B"/><circle cx="12" cy="5.6" r="1" fill="#1E293B"/><circle cx="12" cy="18.4" r="1" fill="#1E293B"/><circle cx="5.6" cy="12" r="1" fill="#1E293B"/><circle cx="18.4" cy="12" r="1" fill="#1E293B"/></svg> Serviço de Borracharia / Troca de Pneu</span>
+            <span style="font-size:12px;color:#94a3b8">(conserto, montagem ou troca de pneu)</span>
           </label>
           <!-- Nova opção: Serviço de Freio -->
           <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-freio">
@@ -4005,29 +4041,17 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size:13px;font-weight:600;color:#475569">⚡ Serviço de Parte Elétrica</span>
             <span style="font-size:12px;color:#94a3b8">(chicote, bateria, alternador, motor de partida, iluminação)</span>
           </label>
-          <!-- Nova opção: Borracharia / Troca de Pneu -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-borracharia">
-            <input type="checkbox" id="indisp-borracharia" onchange="onPrevTipoChange()" style="accent-color:#334155;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><svg width="16" height="16" viewBox="0 0 24 24" style="flex:0 0 16px;display:block" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1E293B"/><circle cx="12" cy="12" r="6.5" fill="#CBD5E1"/><circle cx="12" cy="12" r="2.2" fill="#1E293B"/><circle cx="12" cy="5.6" r="1" fill="#1E293B"/><circle cx="12" cy="18.4" r="1" fill="#1E293B"/><circle cx="5.6" cy="12" r="1" fill="#1E293B"/><circle cx="18.4" cy="12" r="1" fill="#1E293B"/></svg> Serviço de Borracharia / Troca de Pneu</span>
-            <span style="font-size:12px;color:#94a3b8">(conserto, montagem ou troca de pneu)</span>
+          <!-- Nova opção: Serviço de Socorro -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-socorro">
+            <input type="checkbox" id="indisp-socorro" onchange="onPrevTipoChange()" style="accent-color:#B91C1C;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569">🆘 Serviço de Socorro</span>
+            <span style="font-size:12px;color:#94a3b8">(atendimento de socorro / veículo na estrada)</span>
           </label>
-          <!-- Nova opção: Aguardando Solda -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-solda">
-            <input type="checkbox" id="indisp-solda" onchange="onPrevTipoChange()" style="accent-color:#C2410C;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🔥 Aguardando Solda</span>
-            <span style="font-size:12px;color:#94a3b8">(aguardando o serviço de solda)</span>
-          </label>
-          <!-- Nova opção: Checklist Preventivo -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-checkprev">
-            <input type="checkbox" id="indisp-checkprev" onchange="onPrevTipoChange()" style="accent-color:#4338CA;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">📋 Checklist Preventivo</span>
-            <span style="font-size:12px;color:#94a3b8">(checklist de manutenção preventiva)</span>
-          </label>
-          <!-- Nova opção: Aguardando Compra de Peça -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-compra">
-            <input type="checkbox" id="indisp-compra" onchange="onPrevTipoChange()" style="accent-color:#7C2D12;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🛒 Aguardando Compra de Peça</span>
-            <span style="font-size:12px;color:#94a3b8">(pedido de compra ainda não feito)</span>
+          <!-- Nova opção: Serviço de Suspensão -->
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-suspensao">
+            <input type="checkbox" id="indisp-suspensao" onchange="onPrevTipoChange()" style="accent-color:#4D7C0F;width:16px;height:16px;cursor:pointer">
+            <span style="font-size:13px;font-weight:600;color:#475569;display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><svg width="16" height="16" style="flex:0 0 16px;display:block" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#3F6212" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2V5M12 5L18 6.8L6 9.6L18 12.4L6 15.2L18 18L12 19.6M12 19.6V22"/></svg>Serviço de Suspensão</span>
+            <span style="font-size:12px;color:#94a3b8">(molas, amortecedores, buchas, feixe de molas)</span>
           </label>
           <!-- Opção 5: em execução -->
           <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-execucao">
@@ -4035,35 +4059,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <span id="label-execucao-txt1" style="font-size:13px;font-weight:600;color:#475569">🛠️ Serviço em Execução</span>
             <span id="label-execucao-txt2" style="font-size:12px;color:#94a3b8">(mecânico já está mexendo)</span>
           </label>
-          <!-- Opção 6: lavagem e lubrificação -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-lavagem">
-            <input type="checkbox" id="indisp-lavagem" onchange="onPrevTipoChange()" style="accent-color:#0891B2;width:16px;height:16px;cursor:pointer">
-            <span id="label-lavagem-txt1" style="font-size:13px;font-weight:600;color:#475569">🧼 Lavagem e Lubrificação</span>
-            <span id="label-lavagem-txt2" style="font-size:12px;color:#94a3b8">(na lavagem/lubrificação)</span>
-          </label>
           <!-- Opção 6a: troca de óleo e filtros -->
           <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-troca-oleo">
             <input type="checkbox" id="indisp-troca-oleo" onchange="onPrevTipoChange()" style="accent-color:#A16207;width:16px;height:16px;cursor:pointer">
             <span id="label-troca-oleo-txt1" style="font-size:13px;font-weight:600;color:#475569">🛢️ Troca de Óleo e Filtros</span>
             <span id="label-troca-oleo-txt2" style="font-size:12px;color:#94a3b8">(serviço de troca de óleo e filtros)</span>
-          </label>
-          <!-- Opção 6b: aguardando vistoria/laudo (pronto, mas depende de inspeção/laudo pra voltar a rodar) -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-vistoria">
-            <input type="checkbox" id="indisp-vistoria" onchange="onPrevTipoChange()" style="accent-color:#C026D3;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">📝 Aguardando Vistoria/Laudo</span>
-            <span style="font-size:12px;color:#94a3b8">(pronto, depende de vistoria ou laudo)</span>
-          </label>
-          <!-- Opção 6c: aguardando teste/inspeção final (serviço acabou, falta conferência interna antes de liberar) -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-teste">
-            <input type="checkbox" id="indisp-teste" onchange="onPrevTipoChange()" style="accent-color:#65A30D;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">🧪 Aguardando Teste/Inspeção Final</span>
-            <span style="font-size:12px;color:#94a3b8">(serviço pronto, falta testar antes de liberar)</span>
-          </label>
-          <!-- Opção 6: liberado -->
-          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:2px solid #dbe4f0;border-radius:14px;cursor:pointer;background:#f8fafc;transition:all .2s" id="label-liberado">
-            <input type="checkbox" id="indisp-liberado" onchange="onPrevTipoChange()" style="accent-color:#16A34A;width:16px;height:16px;cursor:pointer">
-            <span style="font-size:13px;font-weight:600;color:#475569">✅ Liberado</span>
-            <span style="font-size:12px;color:#94a3b8">(aguardando motorista buscar)</span>
           </label>
         </div>
       </div>

@@ -892,6 +892,18 @@ td.td-acoes button { padding: 4px 6px; border: none; border-radius: 3px; font-si
   white-space: nowrap;
 }
 .badge-ok      { background: #dcfce7 !important; color: #166534 !important; }
+.vt-clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;text-align:inherit}
+.vt-btn{display:inline-block;margin-top:5px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;background:rgba(255,255,255,.55);color:inherit;font-size:11px;font-weight:800;cursor:pointer;line-height:1.4}
+.vt-btn:hover{background:rgba(255,255,255,.9)}
+#vtDlg{width:min(94vw,820px);max-height:88vh;border:1px solid #cbd5e1;border-radius:16px;padding:0;background:#fff;color:#0f172a;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#vtDlg::backdrop{background:rgba(15,23,42,.55)}
+#vtDlg .vt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:15px}
+#vtDlg .vt-b{padding:16px 18px;overflow:auto;max-height:66vh;white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:14px}
+#vtDlg .vt-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #e2e8f0}
+#vtDlg button{border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+html.dark-mode #vtDlg{background:#1e293b;color:#f1f5f9;border-color:#334155}
+html.dark-mode #vtDlg .vt-h,html.dark-mode #vtDlg .vt-f{border-color:#334155}
+html.dark-mode #vtDlg button{background:#334155;color:#f1f5f9;border-color:#475569}
 .badge-warn    { background: #fef9c3 !important; color: #854d0e !important; }
 .badge-danger  { background: #fee2e2 !important; color: #991b1b !important; }
 .badge-info    { background: #dbeafe !important; color: #1e3a8a !important; }
@@ -10425,6 +10437,31 @@ let _dispUltimo = null; // dados da vista atual (para o PDF)
 // Reclamação / OS: serviços separados por " / " passam a ser uma linha cada (só visual; o texto salvo não muda)
 function _reclQuebra(t) { return String(t == null ? '' : t).split(/\s+\/\s+/).join('<br>'); }
 // "1º serviço: ... 2º serviço: ..." — cada serviço em uma linha (só quebra; o texto salvo não muda)
+/* Texto longo: mostra só o começo e um botão "Ver tudo" que abre a descrição completa */
+window._VTM = window._VTM || {};
+function _vt(raw, html, titulo) {
+  raw = String(raw == null ? '' : raw);
+  if (raw.length <= 160 && (raw.match(/\n/g) || []).length < 4) return html;
+  let h = 7; for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) | 0;
+  const k = 'k' + Math.abs(h);
+  window._VTM[k] = { t: titulo || 'Descrição completa', x: raw };
+  return '<div class="vt-clamp">' + html + '</div><button type="button" class="vt-btn" onclick="event.stopPropagation();_verTudo(\'' + k + '\')">▼ Ver tudo</button>';
+}
+function _verTudo(k) {
+  const d = window._VTM[k]; if (!d) return;
+  let dl = document.getElementById('vtDlg'); if (dl) dl.remove();
+  dl = document.createElement('dialog'); dl.id = 'vtDlg';
+  dl.innerHTML = '<div class="vt-h"><span></span><button type="button" data-x aria-label="Fechar">✕</button></div><div class="vt-b"></div><div class="vt-f"><button type="button" data-c>📋 Copiar</button><button type="button" data-x>Fechar</button></div>';
+  dl.querySelector('.vt-h span').textContent = d.t;
+  dl.querySelector('.vt-b').textContent = d.x.replace(/\s+(\d+º\s*serviço\s*:)/gi, '\n\n$1');
+  document.body.appendChild(dl);
+  dl.addEventListener('click', e => {
+    if (e.target === dl || e.target.closest('[data-x]')) { dl.close(); dl.remove(); return; }
+    if (e.target.closest('[data-c]')) { try { navigator.clipboard.writeText(d.x); e.target.textContent = '✓ Copiado'; } catch (_) {} }
+  });
+  dl.addEventListener('cancel', () => dl.remove());
+  dl.showModal();
+}
 function _statusQuebra(t) { return String(t == null ? '' : t).replace(/\s+(\d+º\s*serviço\s*:)/gi, '<br>$1'); }
 function _dispHfmt(h) { return (Math.round(h * 10) / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 'h'; }
 // horas e minutos: 8,4 h → 8h24 · 24 h → 24h · 0,9 h → 54min
@@ -24298,14 +24335,15 @@ function _renderTabela(lista, tbodyId) {
         ${Array.isArray(r.etapas) && r.etapas.length > 1
           ? `<div style="font-size:10px;font-weight:800;color:${r.etapas.every(e=>e.concluida)?'#16a34a':'#d97706'};margin-bottom:3px">${r.etapas.filter(e=>e.concluida).length}/${r.etapas.length} ETAPAS ✓</div>`
           : ''}
-        ${Array.isArray(r.etapas) && r.etapas.length > 1 && r.etapas.some(e => e && e.reclamacao)
+        ${_vt((Array.isArray(r.etapas) && r.etapas.length > 1 && r.etapas.some(e => e && e.reclamacao)) ? r.etapas.filter(e => e && e.reclamacao).map(e => e.reclamacao).join('\n\n') : r.reclamacao,
+          (Array.isArray(r.etapas) && r.etapas.length > 1 && r.etapas.some(e => e && e.reclamacao)
           ? r.etapas.filter(e => e && e.reclamacao).map(e => e.concluida
               ? `<span style="color:#16a34a;font-weight:600" title="Etapa finalizada">${escapeHtml(e.reclamacao)}</span>`
               : `<span>${escapeHtml(e.reclamacao)}</span>`).join(' / ')
-          : (r.reclamacao||'—')}
+          : (r.reclamacao||'—')), 'Reclamação / OS — ' + (r.placa||''))}
       </td>
       <td style="padding:8px 10px;vertical-align:middle;border-bottom:1px solid #e8edf4;text-align:center">
-        <div style="background:${statusBg};color:${statusCor};border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;line-height:1.5;word-break:break-word;text-align:center">${_statusQuebra(r.status||'—')}</div>
+        <div style="background:${statusBg};color:${statusCor};border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;line-height:1.5;word-break:break-word;text-align:center">${_vt(r.status, _statusQuebra(r.status||'—'), 'Último status — ' + (r.placa||''))}</div>
       </td>
       <td style="padding:8px 10px;vertical-align:middle;border-bottom:1px solid #e8edf4;text-align:center;max-width:150px">
         ${r.mecanico
@@ -26437,9 +26475,9 @@ function renderHistorico(lista) {
       <td style="padding:10px 12px;font-size:12px;word-break:break-word">${fmtDT(r.entrada)}</td>
       <td style="padding:10px 12px;font-size:12px;color:#16a34a;font-weight:700;word-break:break-word">${fmtDT(r.saida)}</td>
       <td style="padding:10px 12px;text-align:center;font-weight:800;font-size:14px;color:#16A34A">${hrs}</td>
-      <td style="padding:10px 12px;font-size:12.5px;color:#374151;word-break:break-word;line-height:1.5">${_reclQuebra(r.reclamacao||'—')}</td>
+      <td style="padding:10px 12px;font-size:12.5px;color:#374151;word-break:break-word;line-height:1.5">${_vt(r.reclamacao, _reclQuebra(r.reclamacao||'—'), 'Reclamação / OS — ' + (r.placa||''))}</td>
       <td style="padding:10px 12px;font-size:12.5px">
-        <div style="background:#DCFCE7;color:#166534;border-radius:8px;padding:7px 11px;font-weight:600;word-break:break-word;line-height:1.5;text-align:left">${_statusQuebra(r.status||'—')}</div>
+        <div style="background:#DCFCE7;color:#166534;border-radius:8px;padding:7px 11px;font-weight:600;word-break:break-word;line-height:1.5;text-align:left">${_vt(r.status, _statusQuebra(r.status||'—'), 'O que foi feito — ' + (r.placa||''))}</div>
       </td>
       <td style="padding:10px 12px;text-align:center">
         <div class="edit-only hist-acoes">

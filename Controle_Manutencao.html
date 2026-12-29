@@ -10467,7 +10467,9 @@ function _vtOrg(raw) {
     p.split(/\s+-\s+(?=\d{1,3}\s)|(?<=R\$\s?[\d.,]+)\s+-\s+|^\s*-\s+/).map(x => x.trim()).filter(Boolean).forEach(x => atual.itens.push(x));
   });
   return blocos.map(b => {
-    const linhas = b.itens.map(it => {
+    const itens = [];
+    b.itens.forEach(it => { if (/^\d{1,3}\s+\S/.test(it)) itens.push(it); else it.split(/(?<=[.;!?])\s+(?=[A-ZÀ-Ú])/).forEach(x => x.trim() && itens.push(x.trim())); });
+    const linhas = itens.map(it => {
       const m = it.match(/^(\d{1,3})\s+(.*?)(?:\s+(R\$\s?[\d.]+(?:,\d{1,2})?))?\s*$/);
       return m
         ? '<div class="vt-it"><span class="vt-q">' + esc(m[1]) + '</span><span class="vt-d">' + esc(m[2]) + '</span><span class="vt-v">' + (m[3] ? esc(m[3]) : '') + '</span></div>'

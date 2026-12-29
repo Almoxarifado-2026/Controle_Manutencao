@@ -898,7 +898,14 @@ td.td-acoes button { padding: 4px 6px; border: none; border-radius: 3px; font-si
 #vtDlg{width:min(94vw,820px);max-height:88vh;border:1px solid #cbd5e1;border-radius:16px;padding:0;background:#fff;color:#0f172a;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 #vtDlg::backdrop{background:rgba(15,23,42,.55)}
 #vtDlg .vt-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #e2e8f0;font-weight:800;font-size:15px}
-#vtDlg .vt-b{padding:16px 18px;overflow:auto;max-height:66vh;white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:14px}
+#vtDlg .vt-b{padding:12px 18px 16px;overflow:auto;max-height:66vh;word-break:break-word;line-height:1.45;font-size:14px}
+#vtDlg .vt-s{margin:14px 0 6px;padding:5px 10px;border-radius:8px;background:#dbeafe;color:#1e3a8a;font-weight:800;font-size:13px}
+html.dark-mode #vtDlg .vt-s{background:#1e3a8a;color:#dbeafe}
+#vtDlg .vt-it{display:grid;grid-template-columns:2.6em 1fr auto;gap:10px;align-items:baseline;padding:6px 4px;border-bottom:1px solid #e2e8f0}
+html.dark-mode #vtDlg .vt-it{border-color:#334155}
+#vtDlg .vt-q{font-weight:800;color:#0f766e;text-align:right}
+#vtDlg .vt-v{font-weight:800;color:#166534;white-space:nowrap}
+html.dark-mode #vtDlg .vt-v{color:#86efac}
 #vtDlg .vt-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #e2e8f0}
 #vtDlg button{border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
 html.dark-mode #vtDlg{background:#1e293b;color:#f1f5f9;border-color:#334155}
@@ -10445,7 +10452,29 @@ function _vt(raw, html, titulo) {
   let h = 7; for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) | 0;
   const k = 'k' + Math.abs(h);
   window._VTM[k] = { t: titulo || 'Descrição completa', x: raw };
+  html = String(html).replace(/\s+-\s+(?=\d{1,3}\s)/g, '<br>- ');
   return '<div class="vt-clamp">' + html + '</div><button type="button" class="vt-btn" onclick="event.stopPropagation();_verTudo(\'' + k + '\')">▼ Ver tudo</button>';
+}
+/* Organiza a descrição: um bloco por serviço; cada item (qtd · descrição · valor) em sua linha */
+function _vtOrg(raw) {
+  const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const partes = String(raw).split(/\s*\n+\s*|\s+(?=\d+º\s*serviço\s*:)/i).filter(Boolean);
+  const blocos = []; let atual = null;
+  partes.forEach(p => {
+    const m = p.match(/^(\d+º\s*serviço)\s*:\s*(.*)$/i);
+    if (m) { atual = { t: m[1], itens: [] }; blocos.push(atual); p = m[2]; }
+    if (!atual) { atual = { t: '', itens: [] }; blocos.push(atual); }
+    p.split(/\s+-\s+(?=\d{1,3}\s)|(?<=R\$\s?[\d.,]+)\s+-\s+|^\s*-\s+/).map(x => x.trim()).filter(Boolean).forEach(x => atual.itens.push(x));
+  });
+  return blocos.map(b => {
+    const linhas = b.itens.map(it => {
+      const m = it.match(/^(\d{1,3})\s+(.*?)(?:\s+(R\$\s?[\d.]+(?:,\d{1,2})?))?\s*$/);
+      return m
+        ? '<div class="vt-it"><span class="vt-q">' + esc(m[1]) + '</span><span class="vt-d">' + esc(m[2]) + '</span><span class="vt-v">' + (m[3] ? esc(m[3]) : '') + '</span></div>'
+        : '<div class="vt-it"><span class="vt-q"></span><span class="vt-d">' + esc(it) + '</span><span class="vt-v"></span></div>';
+    }).join('');
+    return (b.t ? '<div class="vt-s">' + esc(b.t) + '</div>' : '') + linhas;
+  }).join('');
 }
 function _verTudo(k) {
   const d = window._VTM[k]; if (!d) return;
@@ -10453,7 +10482,7 @@ function _verTudo(k) {
   dl = document.createElement('dialog'); dl.id = 'vtDlg';
   dl.innerHTML = '<div class="vt-h"><span></span><button type="button" data-x aria-label="Fechar">✕</button></div><div class="vt-b"></div><div class="vt-f"><button type="button" data-c>📋 Copiar</button><button type="button" data-x>Fechar</button></div>';
   dl.querySelector('.vt-h span').textContent = d.t;
-  dl.querySelector('.vt-b').textContent = d.x.replace(/\s+(\d+º\s*serviço\s*:)/gi, '\n\n$1');
+  dl.querySelector('.vt-b').innerHTML = _vtOrg(d.x);
   document.body.appendChild(dl);
   dl.addEventListener('click', e => {
     if (e.target === dl || e.target.closest('[data-x]')) { dl.close(); dl.remove(); return; }

@@ -893,7 +893,7 @@ td.td-acoes button { padding: 4px 6px; border: none; border-radius: 3px; font-si
 }
 .badge-ok      { background: #dcfce7 !important; color: #166534 !important; }
 .vt-clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;text-align:inherit}
-.vt-btn{display:inline-block;margin-top:5px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;background:rgba(255,255,255,.55);color:inherit;font-size:11px;font-weight:800;cursor:pointer;line-height:1.4}
+.vt-btn{display:inline-block;margin-top:3px;padding:0 7px;border:1px solid currentColor;border-radius:999px;background:rgba(255,255,255,.55);color:inherit;font-size:9px;font-weight:800;cursor:pointer;line-height:1.5;opacity:.85}
 .vt-btn:hover{background:rgba(255,255,255,.9)}
 #vtDlg{width:min(94vw,820px);max-height:88vh;border:1px solid #cbd5e1;border-radius:16px;padding:0;background:#fff;color:#0f172a;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 #vtDlg::backdrop{background:rgba(15,23,42,.55)}
@@ -10448,12 +10448,12 @@ function _reclQuebra(t) { return String(t == null ? '' : t).split(/\s+\/\s+/).jo
 window._VTM = window._VTM || {};
 function _vt(raw, html, titulo) {
   raw = String(raw == null ? '' : raw);
-  if (raw.length <= 160 && (raw.match(/\n/g) || []).length < 4) return html;
+  if (raw.length <= 160 && (raw.match(/\n/g) || []).length < 6) return html;
   let h = 7; for (let i = 0; i < raw.length; i++) h = (h * 31 + raw.charCodeAt(i)) | 0;
   const k = 'k' + Math.abs(h);
   window._VTM[k] = { t: titulo || 'Descrição completa', x: raw };
   html = String(html).replace(/\s+-\s+(?=\d{1,3}\s)/g, '<br>- ');
-  return '<div class="vt-clamp">' + html + '</div><button type="button" class="vt-btn" onclick="event.stopPropagation();_verTudo(\'' + k + '\')">▼ Ver tudo</button>';
+  return '<div class="vt-clamp">' + html + '</div><button type="button" class="vt-btn" onclick="event.stopPropagation();_verTudo(\'' + k + '\')">▼ ver tudo</button>';
 }
 /* Organiza a descrição: um bloco por serviço; cada item (qtd · descrição · valor) em sua linha */
 function _vtOrg(raw) {
@@ -24366,7 +24366,7 @@ function _renderTabela(lista, tbodyId) {
         ${Array.isArray(r.etapas) && r.etapas.length > 1
           ? `<div style="font-size:10px;font-weight:800;color:${r.etapas.every(e=>e.concluida)?'#16a34a':'#d97706'};margin-bottom:3px">${r.etapas.filter(e=>e.concluida).length}/${r.etapas.length} ETAPAS ✓</div>`
           : ''}
-        ${_vt((Array.isArray(r.etapas) && r.etapas.length > 1 && r.etapas.some(e => e && e.reclamacao)) ? r.etapas.filter(e => e && e.reclamacao).map(e => e.reclamacao).join('\n\n') : r.reclamacao,
+        ${_vt((Array.isArray(r.etapas) && r.etapas.length > 1 && r.etapas.some(e => e && e.reclamacao)) ? r.etapas.filter(e => e && e.reclamacao).map(e => e.reclamacao).join('\n') : r.reclamacao,
           (Array.isArray(r.etapas) && r.etapas.length > 1 && r.etapas.some(e => e && e.reclamacao)
           ? r.etapas.filter(e => e && e.reclamacao).map(e => e.concluida
               ? `<span style="color:#16a34a;font-weight:600" title="Etapa finalizada">${escapeHtml(e.reclamacao)}</span>`
